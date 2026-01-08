@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayakkabı Dünyası | Modern Adımlar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 16px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        body { font-family: 'Poppins', sans-serif; margin: 0; background: var(--bg-gray); color: var(--primary-black); overflow-x: hidden; }
+
+
+        .nav { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .nav h2 { margin: 0; font-weight: 700; letter-spacing: -1px; font-size: 1.5rem; }
+        .nav a { color: var(--white); text-decoration: none; margin-left: 25px; font-weight: 500; font-size: 0.9rem; transition: 0.3s; opacity: 0.8; }
+        .nav a:hover { opacity: 1; color: var(--accent-red); }
+
+
+        .welcome-panel { background: linear-gradient(135deg, #2d3436 0%, #000000 100%); color: var(--white); padding: 15px 60px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-bottom: 3px solid var(--accent-red); }
+        .order-badge { background: var(--accent-red); padding: 5px 15px; border-radius: 30px; font-weight: 700; box-shadow: 0 4px 10px rgba(255, 71, 87, 0.3); }
+
+
+        .filter-bar { background: var(--white); padding: 25px 60px; display: flex; gap: 20px; align-items: center; box-shadow: var(--shadow); margin: 20px 40px; border-radius: var(--radius); flex-wrap: wrap; }
+        .search-input { flex-grow: 1; padding: 14px 20px; border: 2px solid #eee; border-radius: var(--radius); font-size: 0.95rem; font-family: inherit; transition: 0.3s; }
+        .search-input:focus { outline: none; border-color: var(--primary-black); background: #fbfbfb; }
+
+        .price-group { display: flex; align-items: center; gap: 10px; background: #f8f9fa; padding: 5px 15px; border-radius: var(--radius); border: 1px solid #eee; }
+        .price-input { width: 80px; border: none; background: transparent; padding: 8px; font-weight: 600; font-family: inherit; }
+
+        .gender-btn { padding: 12px 25px; border: none; background: #eee; cursor: pointer; border-radius: 30px; font-weight: 600; font-size: 0.85rem; transition: 0.3s; color: var(--text-muted); }
+        .gender-btn.active { background: var(--primary-black); color: var(--white); transform: scale(1.05); }
+
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 35px; padding: 20px 40px 60px; }
+
+        .card { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; border: 1px solid rgba(0,0,0,0.03); }
+        .card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.12); }
+        .card img { width: 100%; height: 260px; object-fit: cover; transition: 0.5s; cursor: pointer; }
+
+        .wish-btn { position: absolute; top: 20px; right: 20px; background: var(--white); border: none; border-radius: 50%; width: 45px; height: 45px; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); transition: 0.3s; z-index: 10; color: #dfe6e9; }
+        .wish-btn.is-wish { color: var(--accent-red); }
+
+        .card-body { padding: 25px; }
+        .gender-badge { font-size: 0.7rem; font-weight: 700; color: var(--accent-red); text-transform: uppercase; letter-spacing: 1px; display: block; }
+        .price { color: var(--primary-black); font-weight: 700; font-size: 1.3rem; margin: 15px 0; }
+
+        .btn-group { display: flex; flex-direction: column; gap: 10px; }
+        .btn-detail { background: var(--primary-black); color: var(--white); border: none; padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 600; text-align: center; text-decoration: none; font-size: 0.9rem; }
+        .btn-add { background: transparent; color: var(--primary-black); border: 2px solid var(--primary-black); padding: 12px; border-radius: 12px; cursor: pointer; font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <h2>👟 AYAKKABI DÜNYASI</h2>
+    <div id="dynNav"></div>
+</div>
+
+<div id="welcomePanel" class="welcome-panel" style="display:none;">
+    <span id="welcomeMsg"></span>
+    <span id="activeOrdersMsg" class="order-badge"></span>
+</div>
+
+<div class="filter-bar">
+    <input type="text" id="searchInput" class="search-input" placeholder="Hayalindeki ayakkabıyı ara..." oninput="filterProducts()">
+    <div class="price-group">
+        <input type="number" id="minPrice" class="price-input" placeholder="Min ₺" oninput="filterProducts()">
+        <input type="number" id="maxPrice" class="price-input" placeholder="Max ₺" oninput="filterProducts()">
+    </div>
+    <div style="display:flex; gap:10px;">
+        <button class="gender-btn active" onclick="setGender('TÜMÜ', this)">Tümü</button>
+        <button class="gender-btn" onclick="setGender('ERKEK', this)">Erkek</button>
+        <button class="gender-btn" onclick="setGender('KADIN', this)">Kadın</button>
+    </div>
+</div>
+
+<div id="pGrid" class="grid"></div>
+
+<script>
+    let allProducts = [];
+    let myWishlistIds = [];
+    let currentGender = 'TÜMÜ';
+    let userRole = '';
+
+    async function init() {
+        try {
+            // Kullanıcı oturumunu kontrol et
+            const uRes = await fetch('/user/me');
+            if(uRes.ok) {
+                const user = await uRes.json();
+                userRole = user.role || (user.authorities ? user.authorities[0].authority : '');
+                const nav = document.getElementById('dynNav');
+
+                if(userRole.includes('SELLER')) {
+                    nav.innerHTML = `<a href="seller.html">SATIŞ PANELİ</a> <a href="/logout">ÇIKIŞ</a>`;
+                } else {
+                    nav.innerHTML = `<a href="profile.html">PROFİL</a> <a href="wishlist.html">FAVORİLER</a> <a href="orders.html">SİPARİŞLER</a> <a href="cart.html">SEPETİM</a> <a href="/logout">ÇIKIŞ</a>`;
+                    document.getElementById('welcomePanel').style.display = 'flex';
+                    document.getElementById('welcomeMsg').innerText = `👋 MERHABA, ${user.username.toUpperCase()}`;
+
+                    // Sipariş ve Favori sayılarını çek
+                    const oRes = await fetch('/orders/my-orders');
+                    if(oRes.ok) {
+                        const orders = await oRes.json();
+                        document.getElementById('activeOrdersMsg').innerText = `${orders.filter(o => o.status !== 'TAMAMLANDI').length} AKTİF SİPARİŞ`;
+                    }
+                    const wRes = await fetch('/wishlist/my');
+                    if(wRes.ok) {
+                        const wishes = await wRes.json();
+                        myWishlistIds = wishes.map(w => w.product.id);
+                    }
+                }
+            } else {
+                // Giriş yapmamış kullanıcı (Misafir)
+                document.getElementById('dynNav').innerHTML = `<a href="login.html">GİRİŞ YAP</a> <a href="register.html">KAYIT OL</a>`;
+            }
+        } catch(e) {
+            document.getElementById('dynNav').innerHTML = `<a href="login.html">GİRİŞ YAP</a> <a href="register.html">KAYIT OL</a>`;
+        }
+
+        // Ürünleri Çek
+        try {
+            const pRes = await fetch('/api/products/all');
+            if(pRes.ok) {
+                allProducts = await pRes.json();
+                renderProducts(allProducts);
+            }
+        } catch(e) {
+            console.error("Ürün yükleme hatası");
+        }
+    }
+
+    function renderProducts(products) {
+        const grid = document.getElementById('pGrid');
+        // Liste kontrolü (map hatasını önler)
+        if(!Array.isArray(products) || products.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:100px; opacity:0.5"><h3>Şu an sergilenecek ürün bulunamadı.</h3></div>';
+            return;
+        }
+
+        grid.innerHTML = products.map(p => {
+            const isFavorite = myWishlistIds.includes(p.id) ? 'is-wish' : '';
+            const canWish = userRole.includes('CUSTOMER');
+            return `
+            <div class="card">
+                ${canWish ? `<button class="wish-btn ${isFavorite}" onclick="toggleWish(${p.id}, this)">❤</button>` : ''}
+                <img src="${p.imageUrl}" onclick="location.href='product-detail.html?id=${p.id}'" onerror="this.src='https://via.placeholder.com/400x400?text=Resim+Yok'">
+                <div class="card-body">
+                    <span class="gender-badge">${p.gender}</span>
+                    <h3>${p.name}</h3>
+                    <p class="price">${p.price.toLocaleString('tr-TR')} ₺</p>
+                    <div class="btn-group">
+                        <a href="product-detail.html?id=${p.id}" class="btn-detail">DETAYLARI İNCELE</a>
+                        ${!userRole.includes('SELLER') ? `<button class="btn-add" onclick="location.href='product-detail.html?id=${p.id}'">SEPETE EKLE</button>` : '<em style="font-size:0.7rem; color:#999; text-align:center">Önizleme Modu</em>'}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+
+    function setGender(gender, btn) {
+        currentGender = gender;
+        document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        filterProducts();
+    }
+
+    function filterProducts() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const minP = parseFloat(document.getElementById('minPrice').value) || 0;
+        const maxP = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+        const filtered = allProducts.filter(p => {
+            return p.name.toLowerCase().includes(searchTerm) && (currentGender === 'TÜMÜ' || p.gender === currentGender) && p.price >= minP && p.price <= maxP;
+        });
+        renderProducts(filtered);
+    }
+
+    function toggleWish(productId, btn) {
+        fetch('/wishlist/toggle/' + productId, { method: 'POST' }).then(() => {
+            btn.classList.toggle('is-wish');
+            if(btn.classList.contains('is-wish')) myWishlistIds.push(productId);
+            else myWishlistIds = myWishlistIds.filter(id => id !== productId);
+        });
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Satıcı Paneli | Ayakkabı Dünyası</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 16px;
+            --shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gray); margin: 0; padding: 0; color: var(--primary-black); }
+        .nav { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .nav h2 { margin: 0; font-weight: 700; letter-spacing: -1px; }
+        .nav a { color: var(--white); text-decoration: none; margin-left: 20px; font-weight: 600; font-size: 0.85rem; transition: 0.3s; opacity: 0.8; }
+        .nav a:hover { opacity: 1; color: var(--accent-red); }
+        .dashboard-container { max-width: 1400px; margin: 30px auto; padding: 0 40px; }
+        .grid { display: grid; grid-template-columns: 380px 1fr; gap: 30px; }
+        .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .stat-card { padding: 25px; border-radius: var(--radius); color: var(--white); text-align: left; position: relative; overflow: hidden; box-shadow: var(--shadow); }
+        .stat-card h2 { margin: 10px 0 0 0; font-size: 1.8rem; font-weight: 800; }
+        .stat-card small { font-weight: 600; text-transform: uppercase; letter-spacing: 1px; opacity: 0.9; font-size: 0.7rem; }
+        .card { background: var(--white); padding: 30px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 30px; border: 1px solid rgba(0,0,0,0.03); }
+        .card h3 { margin: 0 0 25px 0; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 10px; }
+        input, textarea, select { width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #eee; border-radius: 12px; box-sizing: border-box; font-family: inherit; font-size: 0.9rem; transition: 0.3s; }
+        input:focus, select:focus { border-color: var(--primary-black); outline: none; }
+        .btn-submit { width: 100%; padding: 15px; background: var(--primary-black); color: var(--white); border: none; border-radius: 12px; font-weight: 700; cursor: pointer; transition: 0.3s; margin-top: 15px; }
+        .btn-submit:hover { background: #333; transform: translateY(-2px); }
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 15px; font-size: 0.7rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 0.5px; }
+        td { background: #fcfcfc; padding: 15px; font-size: 0.85rem; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; }
+        td:first-child { border-left: 1px solid #f0f0f0; border-radius: 12px 0 0 12px; }
+        td:last-child { border-right: 1px solid #f0f0f0; border-radius: 0 12px 12px 0; }
+        .product-item { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: #fff; border-radius: 12px; margin-bottom: 15px; border: 1px solid #eee; transition: 0.3s; }
+        .critical-stock-row { border-left: 6px solid var(--accent-red) !important; background: #fffafa !important; }
+        .warning-label { color: var(--accent-red); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; margin-top: 5px; display: block; }
+        .btn-action { padding: 8px 16px; cursor: pointer; border-radius: 8px; border: 1px solid #eee; background: var(--white); font-weight: 700; font-size: 0.75rem; transition: 0.2s; }
+        .btn-action:hover { background: var(--primary-black); color: var(--white); }
+        .status-select { padding: 8px; border-radius: 8px; border: 2px solid #eee; background: var(--bg-gray); font-weight: 700; cursor: pointer; font-size: 0.75rem; }
+        .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1050; backdrop-filter: blur(4px); }
+        #editModal { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--white); padding:40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); z-index:1100; border-radius:var(--radius); width:480px; max-height: 85vh; overflow-y: auto; }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <h2>🏪 SATICI PANELİ</h2>
+    <div><a href="seller-profile.html">PROFİLİM</a> <a href="/logout" style="color:var(--accent-red)">GÜVENLİ ÇIKIŞ</a></div>
+</div>
+
+<div class="dashboard-container">
+    <div class="grid">
+        <div>
+            <div class="stats-row">
+                <div class="stat-card" style="background: var(--primary-black);">
+                    <small>Toplam Ciro</small>
+                    <h2 id="statRev">0 TL</h2>
+                </div>
+                <div class="stat-card" style="background: var(--accent-red);">
+                    <small>Sipariş Sayısı</small>
+                    <h2 id="statSold">0</h2>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>✨ Yeni Ürün Yayınla</h3>
+                <form action="/seller/add-product" method="post">
+                    <input type="text" name="name" placeholder="Ürün Adı" required>
+                    <textarea name="description" placeholder="Ürün Hikayesi/Açıklaması" rows="3"></textarea>
+                    <input type="number" name="price" step="0.01" placeholder="Fiyat (₺)" required>
+                    <select name="gender" id="gSelect" onchange="updateSizeInputs('sizeInputs', 'gSelect')" required>
+                        <option value="ERKEK">Erkek Koleksiyonu</option>
+                        <option value="KADIN">Kadın Koleksiyonu</option>
+                    </select>
+                    <div id="sizeInputs" style="margin: 15px 0;"></div>
+                    <input type="text" name="imageUrl" placeholder="Görsel URL (Örn: https://...)">
+                    <button type="submit" class="btn-submit">ÜRÜNÜ YAYINA AL</button>
+                </form>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h3>📦 Gelen Siparişler</h3>
+                <div style="overflow-x: auto;">
+                    <table id="orderTable">
+                        <thead>
+                        <tr>
+                            <th style="width: 18%;">Sipariş Tarihi</th>
+                            <th style="width: 20%;">Müşteri Bilgisi</th>
+                            <th style="width: 25%;">📍 İletişim & Adres</th>
+                            <th style="width: 20%;">Ürün & Numara</th>
+                            <th style="width: 17%;">Lojistik Durum</th>
+                        </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>👟 Envanter Yönetimi</h3>
+                <div id="myProducts"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="overlay"></div>
+<div id="editModal">
+    <h3 style="margin-top:0">Ürün Bilgilerini Güncelle</h3>
+    <form id="editForm" method="post">
+        <input type="text" name="name" id="en" required>
+        <textarea name="description" id="ed" rows="3"></textarea>
+        <input type="number" name="price" id="ep" step="0.01" required>
+        <select name="gender" id="eg" onchange="updateSizeInputs('editSizeInputs', 'eg')" required>
+            <option value="ERKEK">Erkek</option>
+            <option value="KADIN">Kadın</option>
+        </select>
+        <div id="editSizeInputs"></div>
+        <input type="text" name="imageUrl" id="ei">
+        <button type="submit" class="btn-submit" style="background:#27ae60">DEĞİŞİKLİKLERİ KAYDET</button>
+        <button type="button" onclick="closeModal()" style="width:100%; background:none; border:none; color:var(--text-muted); font-weight:600; cursor:pointer; margin-top:15px;">Vazgeç</button>
+    </form>
+</div>
+
+<script>
+    function updateSizeInputs(containerId, selectId) {
+        const gender = document.getElementById(selectId).value;
+        const sizes = gender === 'KADIN' ? [35,36,37,38,39] : [40,41,42,43,44];
+        document.getElementById(containerId).innerHTML = sizes.map(s => `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-weight:600; font-size:0.8rem;">No ${s} Stok:</span>
+                <input type="number" name="stock_${s}" value="0" style="width:80px; margin:0; padding:8px;">
+            </div>`).join('');
+    }
+
+    function loadDashboard() {
+
+        fetch('/seller/stats').then(res => res.json()).then(data => {
+            document.getElementById('statRev').innerText = (data.revenue || 0).toLocaleString('tr-TR') + " ₺";
+            document.getElementById('statSold').innerText = (data.soldCount || 0);
+        }).catch(e => console.error("İstatistik hatası"));
+
+
+        fetch('/seller/orders')
+            .then(res => {
+                if (!res.ok) throw new Error("API hatası: " + res.status);
+                return res.json();
+            })
+            .then(items => {
+                const tbody = document.querySelector('#orderTable tbody');
+
+
+                if (!Array.isArray(items)) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Veri formatı hatalı!</td></tr>';
+                    return;
+                }
+
+                if (items.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:30px;">Henüz gelen bir sipariş yok.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = items.map(item => {
+                    const u = item.order && item.order.user ? item.order.user : {};
+                    const currentStatus = item.order ? item.order.status : 'HAZIRLANIYOR';
+                    const orderDate = item.order ? new Date(item.order.orderDate).toLocaleString('tr-TR') : 'Tarih Yok';
+
+                    return `<tr>
+                        <td style="font-weight: 600; color: var(--text-muted);">${orderDate}</td>
+                        <td><strong>${u.username || 'Bilinmeyen'}</strong></td>
+                        <td>
+                            <div style="font-size: 0.8rem; line-height: 1.5;">
+                                <div style="font-weight: 700; color: var(--primary-black); margin-bottom: 4px;">📞 ${u.phone || 'Telefon Yok'}</div>
+                                <div style="color: var(--text-muted); max-width: 200px; white-space: normal;">📍 ${u.address || 'Adres Yok'}</div>
+                            </div>
+                        </td>
+                        <td><strong>${item.product ? item.product.name : 'Ürün'}</strong><br><small style="color:var(--accent-red)">Numara: ${item.selectedSize}</small></td>
+                        <td>
+                            <select class="status-select" onchange="updateStatus(${item.order?.id}, this.value)">
+                                <option value="HAZIRLANIYOR" ${currentStatus === 'HAZIRLANIYOR' ? 'selected' : ''}>Hazırlanıyor</option>
+                                <option value="KARGOLANDI" ${currentStatus === 'KARGOLANDI' ? 'selected' : ''}>Kargolandı</option>
+                                <option value="TAMAMLANDI" ${currentStatus === 'TAMAMLANDI' ? 'selected' : ''}>Tamamlandı</option>
+                            </select>
+                        </td>
+                    </tr>`;
+                }).join('');
+            })
+            .catch(e => {
+                console.error("Sipariş yükleme hatası:", e);
+                document.querySelector('#orderTable tbody').innerHTML = '<tr><td colspan="5" style="text-align:center; color:red;">Siparişler şu an yüklenemiyor.</td></tr>';
+            });
+
+        // ÜRÜNLERİM
+        fetch('/seller/my-products').then(res => res.json()).then(data => {
+            if(!Array.isArray(data)) return;
+            document.getElementById('myProducts').innerHTML = data.map(p => {
+                const isCritical = p.sizeStocks && Object.values(p.sizeStocks).some(s => s > 0 && s < 3);
+                const rowClass = isCritical ? 'critical-stock-row' : '';
+                return `<div class="product-item ${rowClass}">
+                    <div>
+                        <strong style="font-size:0.95rem;">${p.name}</strong>
+                        <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">${p.gender} | ${p.price.toLocaleString('tr-TR')} ₺</div>
+                        ${isCritical ? `<span class="warning-label">⚠️ Stok Kritik</span>` : ''}
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="btn-action" onclick="editP(${p.id})">DÜZENLE</button>
+                        <button class="btn-action" onclick="deleteP(${p.id})" style="color:var(--accent-red)">SİL</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }).catch(e => console.error("Ürün listeleme hatası"));
+    }
+
+    function updateStatus(orderId, newStatus) {
+        if(!orderId) return;
+        const formData = new URLSearchParams();
+        formData.append('status', newStatus);
+        fetch('/orders/update-status/' + orderId, { method: 'POST', body: formData }).then(() => console.log("Durum Güncellendi"));
+    }
+
+    function editP(id) {
+        fetch('/api/products/' + id)
+            .then(res => res.json())
+            .then(p => {
+                document.getElementById('en').value = p.name;
+                document.getElementById('ed').value = p.description;
+                document.getElementById('ep').value = p.price;
+                document.getElementById('eg').value = p.gender;
+                document.getElementById('ei').value = p.imageUrl;
+
+                updateSizeInputs('editSizeInputs', 'eg');
+
+                setTimeout(() => {
+                    if(p.sizeStocks) {
+                        Object.entries(p.sizeStocks).forEach(([s, st]) => {
+                            const input = document.querySelector(`#editSizeInputs input[name="stock_${s}"]`);
+                            if(input) input.value = st;
+                        });
+                    }
+                }, 50);
+
+                document.getElementById('editForm').action = '/seller/update/' + id;
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('editModal').style.display = 'block';
+            }).catch(e => alert("Ürün detayları alınamadı."));
+    }
+
+    function closeModal() {
+        document.getElementById('overlay').style.display = 'none';
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function deleteP(id) {
+        if(confirm('Bu ürünü kalıcı olarak silmek istediğinize emin misiniz?')) {
+            fetch('/seller/delete/' + id, {method:'DELETE'}).then(() => loadDashboard());
+        }
+    }
+
+    window.onload = () => { updateSizeInputs('sizeInputs', 'gSelect'); loadDashboard(); };
+</script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siparişlerim | Ayakkabı Dünyası</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --accent-green: #27ae60;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 20px;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gray); margin: 0; color: var(--primary-black); }
+
+
+        .nav { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .nav h2 { margin: 0; font-weight: 700; letter-spacing: -1px; }
+        .nav a { color: var(--white); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; padding: 10px 20px; border-radius: 12px; }
+        .nav a:hover { background: rgba(255,255,255,0.1); color: var(--accent-red); }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+
+
+        .order-card { background: var(--white); border-radius: var(--radius); padding: 35px; margin-bottom: 35px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.03); }
+        .order-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f8f9fa; padding-bottom: 20px; margin-bottom: 25px; }
+        .order-info { display: flex; flex-direction: column; gap: 5px; }
+        .order-date { font-weight: 700; font-size: 1.1rem; }
+        .order-id { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; }
+
+        .status-badge { background: var(--primary-black); color: var(--white); padding: 6px 15px; border-radius: 30px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+
+
+        .progress-container { margin: 40px 0 50px 0; padding: 0 10px; }
+        .progress-track { display: flex; justify-content: space-between; position: relative; }
+        .progress-track::before { content: ''; position: absolute; top: 18px; left: 0; width: 100%; height: 4px; background: #eee; z-index: 1; border-radius: 2px; }
+
+        .step { z-index: 2; background: var(--white); width: 40px; height: 40px; border: 4px solid #eee; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #ccc; transition: 0.4s; position: relative; font-size: 0.9rem; }
+        .step.active { border-color: var(--accent-green); color: var(--accent-green); box-shadow: 0 0 20px rgba(39, 174, 96, 0.2); }
+        .step-label { position: absolute; top: 50px; font-size: 0.75rem; white-space: nowrap; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .step.active .step-label { color: var(--accent-green); }
+
+
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f8f9fa; }
+        .item-name { font-weight: 700; color: var(--primary-black); }
+        .item-detail { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; margin-left: 10px; }
+        .item-price { font-weight: 800; font-size: 1rem; }
+
+        .total-area { text-align: right; margin-top: 30px; padding-top: 25px; border-top: 2px dashed #eee; }
+        .total-label { font-size: 0.85rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+        .total-amount { font-size: 1.8rem; font-weight: 800; color: var(--accent-green); margin-top: 5px; }
+
+        @media (max-width: 600px) {
+            .progress-container { padding: 0; }
+            .step-label { font-size: 0.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <h2>📦 SİPARİŞLERİM</h2>
+    <a href="index.html">← MAĞAZAYA DÖN</a>
+</div>
+
+<div class="container">
+    <div id="ordersArea"></div>
+</div>
+
+<script>
+    // Dinamik Progress Çizelgesi
+    function getProgressHTML(status) {
+        const steps = ['HAZIRLANIYOR', 'KARGOLANDI', 'TAMAMLANDI'];
+        const currentIdx = steps.indexOf(status);
+
+        return `
+            <div class="progress-container">
+                <div class="progress-track">
+                    <div class="step ${currentIdx >= 0 ? 'active' : ''}">
+                        1 <span class="step-label">Hazırlanıyor</span>
+                    </div>
+                    <div class="step ${currentIdx >= 1 ? 'active' : ''}">
+                        2 <span class="step-label">Kargolandı</span>
+                    </div>
+                    <div class="step ${currentIdx >= 2 ? 'active' : ''}">
+                        3 <span class="step-label">Teslim Edildi</span>
+                    </div>
+                </div>
+            </div>`;
+    }
+
+    function loadOrders() {
+        fetch('/orders/my-orders').then(res => res.json()).then(orders => {
+            const area = document.getElementById('ordersArea');
+            if(!orders || orders.length === 0) {
+                area.innerHTML = `
+                    <div style="text-align:center; padding:100px 20px;">
+                        <div style="font-size: 5rem; margin-bottom: 20px;">📦</div>
+                        <h3 style="font-weight: 800;">Henüz siparişiniz yok.</h3>
+                        <p style="color:var(--text-muted); margin-bottom: 30px;">Koleksiyonumuza göz atıp tarzınızı yansıtan ilk ayakkabıyı seçmeye ne dersiniz?</p>
+                        <a href="index.html" style="background:var(--primary-black); color:white; padding:15px 30px; border-radius:12px; text-decoration:none; font-weight:700;">ALIŞVERİŞE BAŞLA</a>
+                    </div>`;
+                return;
+            }
+
+            area.innerHTML = orders.map(o => `
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <span class="order-date">📅 ${new Date(o.orderDate).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+                            <span class="order-id">Sipariş No: #${o.id}</span>
+                        </div>
+                        <span class="status-badge">${o.status}</span>
+                    </div>
+
+                    ${getProgressHTML(o.status)}
+
+                    <div style="margin-top:20px;">
+                        ${o.items ? o.items.map(i => `
+                            <div class="item-row">
+                                <span>
+                                    <span class="item-name">${i.product ? i.product.name : 'Ürün'}</span>
+                                    <span class="item-detail">${i.selectedSize} No | x${i.quantity}</span>
+                                </span>
+                                <span class="item-price">${(i.priceAtPurchase * i.quantity).toLocaleString('tr-TR')} ₺</span>
+                            </div>`).join('') : ''}
+                    </div>
+
+                    <div class="total-area">
+                        <div class="total-label">Toplam Ödeme</div>
+                        <div class="total-amount">${(o.totalAmount || 0).toLocaleString('tr-TR', { minimumFractionDigits: 2 })} ₺</div>
+                    </div>
+                </div>`).join('');
+        });
+    }
+
+    window.onload = loadOrders;
+</script>
+</body>
+</html>

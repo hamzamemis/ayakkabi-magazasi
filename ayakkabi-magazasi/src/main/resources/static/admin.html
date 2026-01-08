@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yönetim Merkezi | Ayakkabı Dünyası</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --accent-green: #27ae60;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 20px;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gray); margin: 0; color: var(--primary-black); }
+
+        .nav { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .nav h2 { margin: 0; font-weight: 700; letter-spacing: -1px; }
+        .nav a { color: var(--white); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; padding: 10px 20px; border-radius: 12px; }
+        .nav a:hover { color: var(--accent-red); }
+
+        .container { max-width: 1300px; margin: 40px auto; padding: 0 40px; }
+
+
+        .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 40px; }
+        .stat-card { background: var(--white); padding: 25px; border-radius: var(--radius); box-shadow: var(--shadow); text-align: left; border-bottom: 5px solid var(--primary-black); }
+        .stat-card h3 { margin: 0; color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-card div { font-size: 1.6rem; font-weight: 800; margin-top: 10px; }
+        .stat-revenue { border-color: var(--accent-green); }
+
+        .card { background: var(--white); padding: 35px; border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 40px; }
+        .card h2 { margin-top:0; font-weight: 800; display: flex; align-items: center; gap: 15px; }
+
+        table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+        th { text-align: left; padding: 15px; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700; }
+        td { background: #fcfcfc; padding: 15px; font-size: 0.85rem; border-top: 1px solid #f0f0f0; border-bottom: 1px solid #f0f0f0; }
+        td:first-child { border-left: 1px solid #f0f0f0; border-radius: 15px 0 0 15px; }
+        td:last-child { border-right: 1px solid #f0f0f0; border-radius: 0 15px 15px 0; }
+
+        .role-badge { padding: 5px 12px; border-radius: 30px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
+        .role-customer { background: #e3f2fd; color: #1976d2; }
+        .role-seller { background: #f3e5f5; color: #7b1fa2; }
+        .role-admin { background: #fff3e0; color: #ef6c00; }
+
+        .status-badge { padding: 4px 10px; border-radius: 8px; font-size: 0.65rem; font-weight: 800; }
+        .status-active { background: #d4edda; color: #155724; }
+        .status-frozen { background: #f8d7da; color: #721c24; }
+
+        .btn { padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.75rem; transition: 0.3s; border: 2px solid transparent; font-family: inherit; }
+        .btn-approve { background: var(--accent-green); color: white; }
+        .btn-freeze { background: white; border-color: #eee; color: var(--primary-black); }
+        .btn-delete { background: none; border-color: #ffecec; color: var(--accent-red); }
+        .btn:hover { transform: translateY(-2px); opacity: 0.9; }
+
+        @media (max-width: 1000px) { .admin-stats { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <h2>👑 ADMIN MERKEZİ</h2>
+    <div><a href="index.html">MAĞAZA</a> | <a href="/logout" style="color:var(--accent-red)">ÇIKIŞ</a></div>
+</div>
+
+<div class="container">
+    <div class="admin-stats">
+        <div class="stat-card stat-revenue"><h3>Toplam Ciro</h3><div id="statRev">0 ₺</div></div>
+        <div class="stat-card"><h3>Sipariş Sayısı</h3><div id="statOrders">0</div></div>
+        <div class="stat-card"><h3>Aktif Satıcı</h3><div id="statSellers">0</div></div>
+        <div class="stat-card"><h3>Müşteri</h3><div id="statCustomers">0</div></div>
+    </div>
+
+    <div class="card">
+        <h2>🛡️ Ürün Onay Bekleyenler</h2>
+        <table id="pendingTable">
+            <thead>
+            <tr>
+                <th>Görsel</th>
+                <th>Ürün Adı</th>
+                <th>Satıcı</th>
+                <th>Fiyat</th>
+                <th>İşlem</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>👤 Kullanıcı Yönetimi</h2>
+        <table id="userTable">
+            <thead>
+            <tr>
+                <th>Kullanıcı Adı</th>
+                <th>Rol</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // 1. DASHBOARD VERİLERİNİ YÜKLE
+    async function loadStats() {
+        const res = await fetch('/admin/stats');
+        const data = await res.json();
+        document.getElementById('statRev').innerText = data.totalRevenue.toLocaleString('tr-TR') + " ₺";
+        document.getElementById('statOrders').innerText = data.orderCount;
+        document.getElementById('statSellers').innerText = data.sellerCount;
+        document.getElementById('statCustomers').innerText = data.customerCount;
+    }
+
+    // 2. ONAY BEKLEYEN ÜRÜNLERİ YÜKLE
+    async function loadPendingProducts() {
+        const res = await fetch('/admin/pending-products');
+        const products = await res.json();
+        const tbody = document.querySelector('#pendingTable tbody');
+
+        if (products.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px;">Onay bekleyen ürün bulunmuyor.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = products.map(p => `
+            <tr>
+                <td><img src="${p.imageUrl}" width="50" style="border-radius:8px;"></td>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.seller.businessName || p.seller.username}</td>
+                <td>${p.price.toLocaleString('tr-TR')} ₺</td>
+                <td>
+                    <button class="btn btn-approve" onclick="approveProduct(${p.id})">ONAYLA</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // 3. KULLANICI LİSTESİNİ YÜKLE
+    async function loadUsers() {
+        const res = await fetch('/admin/users');
+        const users = await res.json();
+        const tbody = document.querySelector('#userTable tbody');
+
+        tbody.innerHTML = users.map(u => {
+            let roleClass = u.role.includes('ADMIN') ? 'role-admin' : (u.role.includes('SELLER') ? 'role-seller' : 'role-customer');
+            let statusText = u.enabled ? 'AKTİF' : 'DONDURULDU';
+            let statusClass = u.enabled ? 'status-active' : 'status-frozen';
+
+            return `
+                <tr>
+                    <td><strong>${u.username}</strong></td>
+                    <td><span class="role-badge ${roleClass}">${u.role.replace('ROLE_', '')}</span></td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        ${!u.role.includes('ADMIN') ? `
+                            <button class="btn btn-freeze" onclick="toggleUser(${u.id})">${u.enabled ? 'Dondur' : 'Aktif Et'}</button>
+                            <button class="btn btn-delete" onclick="deleteUser(${u.id})">Sil</button>
+                        ` : '<small style="color:#ccc">Yetki Değiştirilemez</small>'}
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // EYLEM FONKSİYONLARI
+    async function approveProduct(id) {
+        if(confirm('Ürünü onaylayıp satışa açmak istiyor musunuz?')) {
+            await fetch('/admin/approve-product/' + id, { method: 'POST' });
+            init();
+        }
+    }
+
+    async function toggleUser(id) {
+        await fetch('/admin/toggle-user/' + id, { method: 'POST' });
+        init();
+    }
+
+    async function deleteUser(id) {
+        if(confirm('Kullanıcıyı kalıcı olarak silmek istediğinize emin misiniz?')) {
+            await fetch('/admin/delete-user/' + id, { method: 'DELETE' });
+            init();
+        }
+    }
+
+    function init() {
+        loadStats();
+        loadPendingProducts();
+        loadUsers();
+    }
+
+    window.onload = init;
+</script>
+</body>
+</html>

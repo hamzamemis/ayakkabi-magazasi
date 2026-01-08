@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ürün Detayı | Ayakkabı Dünyası</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 20px;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gray); margin: 0; color: var(--primary-black); }
+
+        .nav { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+        .nav h2 { margin: 0; font-weight: 700; letter-spacing: -1px; }
+        .nav a { color: var(--white); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; padding: 8px 16px; border-radius: 10px; }
+        .nav a:hover { background: rgba(255,255,255,0.1); color: var(--accent-red); }
+
+        .container { max-width: 1200px; margin: 40px auto; background: var(--white); display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; padding: 50px; border-radius: var(--radius); box-shadow: var(--shadow); }
+
+        .product-img { position: sticky; top: 120px; }
+        .product-img img { width: 100%; border-radius: var(--radius); box-shadow: 0 15px 35px rgba(0,0,0,0.1); transition: 0.5s; }
+        .product-img img:hover { transform: scale(1.02); }
+        .img-footer { margin-top: 25px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .img-footer-item { background: #f8f9fa; padding: 15px; border-radius: 15px; text-align: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; }
+
+        .badge { background: var(--primary-black); color: var(--white); padding: 6px 18px; border-radius: 30px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .title-row { display: flex; justify-content: space-between; align-items: flex-start; margin: 20px 0 10px 0; }
+        .title-row h1 { margin: 0; font-size: 2.2rem; font-weight: 800; line-height: 1.1; }
+        .price { color: var(--primary-black); font-size: 2.5rem; font-weight: 800; margin: 20px 0; letter-spacing: -1px; }
+
+        .size-grid { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0; }
+        .size-btn { width: 60px; height: 60px; border: 2px solid #eee; background: var(--white); cursor: pointer; border-radius: 15px; font-weight: 700; font-family: inherit; transition: 0.3s; display: flex; align-items: center; justify-content: center; }
+        .size-btn:hover:not(:disabled) { border-color: var(--primary-black); transform: translateY(-3px); }
+        .size-btn.selected { background: var(--primary-black); color: var(--white); border-color: var(--primary-black); box-shadow: 0 10px 20px rgba(0,0,0,0.15); }
+        .size-btn:disabled { opacity: 0.3; cursor: not-allowed; background: #f9f9f9; text-decoration: line-through; }
+
+        .detail-wish-btn { background: var(--white) !important; border: 2px solid #eee !important; border-radius: 50%; width: 60px; height: 60px; cursor: pointer; font-size: 1.8rem; display: flex !important; align-items: center; justify-content: center; transition: 0.3s; box-shadow: 0 5px 15px rgba(0,0,0,0.05); color: #dfe6e9; }
+        .detail-wish-btn.is-wish { color: var(--accent-red) !important; border-color: var(--accent-red) !important; }
+
+        .seller-info { background: #f8f9fa; border-radius: var(--radius); padding: 25px; margin-top: 40px; border: 1px dashed #ddd; }
+        .seller-info h4 { margin: 0 0 15px 0; font-size: 1rem; display: flex; align-items: center; gap: 10px; }
+
+        .btn-add { background: var(--primary-black); color: var(--white); border: none; padding: 20px; width: 100%; border-radius: 15px; cursor: pointer; font-weight: 700; font-size: 1.1rem; margin-top: 30px; transition: 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .btn-add:hover:not(:disabled) { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.2); background: #333; }
+
+        .review-section { max-width: 1200px; margin: 40px auto; background: var(--white); padding: 50px; border-radius: var(--radius); box-shadow: var(--shadow); }
+        .review-card { background: #fbfbfb; padding: 25px; border-radius: 15px; margin-bottom: 20px; border: 1px solid #f0f0f0; }
+        .rating-stars { color: #f1c40f; font-size: 1.2rem; }
+        .add-review-box { background: #f8f9fa; padding: 35px; border-radius: var(--radius); margin-top: 40px; }
+        .review-input { width: 100%; padding: 15px; border: 2px solid #eee; border-radius: 12px; margin: 15px 0; font-family: inherit; font-size: 1rem; transition: 0.3s; box-sizing: border-box; }
+
+        .related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; margin-top: 30px; }
+        .related-card { background: var(--white); padding: 15px; border-radius: var(--radius); box-shadow: 0 5px 15px rgba(0,0,0,0.04); text-align: center; cursor: pointer; transition: 0.3s; border: 1px solid #f0f0f0; }
+        .related-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 12px; }
+
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; padding: 30px; } .product-img { position: relative; top: 0; } }
+    </style>
+</head>
+<body>
+
+<div class="nav">
+    <h2>👟 AYAKKABI DÜNYASI</h2>
+    <a href="index.html">← MAĞAZAYA DÖN</a>
+</div>
+
+<div id="detailContent" class="container">
+    <p style="text-align:center; padding:100px; width:100%; grid-column: 1/-1;">Ürün bilgileri yükleniyor...</p>
+</div>
+
+<div class="review-section">
+    <h2 style="font-weight: 800; margin-bottom: 30px;">💬 Müşteri Deneyimleri</h2>
+    <div id="reviewList">
+        <p style="color:var(--text-muted);">Yorumlar yükleniyor...</p>
+    </div>
+
+    <div id="addReviewArea" class="add-review-box" style="display:none;">
+        <h3 style="margin-top:0;">Bu Ürünü Değerlendir</h3>
+        <div style="display:flex; align-items:center; gap:15px; margin-bottom:10px;">
+            <label style="font-weight:700;">Puanınız:</label>
+            <select id="revRating" class="review-input" style="width: auto; margin:0;">
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+            </select>
+        </div>
+        <textarea id="revComment" class="review-input" rows="4" placeholder="Deneyiminizi diğer müşterilerle paylaşın..."></textarea>
+        <button onclick="postReview()" class="btn-add" style="margin-top:0; width: auto; padding: 15px 40px;">YORUMU PAYLAŞ</button>
+    </div>
+</div>
+
+<div style="max-width: 1200px; margin: 40px auto; padding: 0 20px 60px 20px;">
+    <h2 style="font-weight: 800;">🔥 Bunlara Da Bakabilirsiniz</h2>
+    <div id="relatedGrid" class="related-grid"></div>
+</div>
+
+<script>
+    const productId = new URLSearchParams(window.location.search).get('id');
+    let selectedSize = null;
+    let productData = null;
+    let currentUser = null;
+
+    async function loadProduct() {
+        try {
+            // 1. ÜRÜN BİLGİLERİNİ ÇEK
+            const pRes = await fetch('/api/products/' + productId);
+            if (!pRes.ok) throw new Error("Ürün bulunamadı");
+            productData = await pRes.json();
+
+            // 2. KULLANICIYI KONTROL ET
+            let isFavorite = false;
+            try {
+                const uRes = await fetch('/user/me');
+                if (uRes.ok) {
+                    currentUser = await uRes.json();
+                    const isCustomer = (currentUser.role && currentUser.role.includes('CUSTOMER')) ||
+                                     (currentUser.authorities && currentUser.authorities.some(a => a.authority.includes('CUSTOMER')));
+
+                    if(isCustomer) {
+                        const wRes = await fetch('/wishlist/my');
+                        if (wRes.ok) {
+                            const wishes = await wRes.json();
+                            isFavorite = wishes.some(w => w.product.id == productId);
+                        }
+                        document.getElementById('addReviewArea').style.display = 'block';
+                    }
+                }
+            } catch (uErr) { console.log("Giriş yapmamış kullanıcı."); }
+
+            // 3. UI RENDER
+            renderProductUI(currentUser, isFavorite);
+            loadRelated(productData.gender);
+            loadReviews();
+
+        } catch (err) {
+            console.error("Yükleme hatası:", err);
+            document.getElementById('detailContent').innerHTML = `<h3 style="text-align:center; padding:100px; width:100%;">Ürün yüklenirken bir hata oluştu veya ürün artık mevcut değil.</h3>`;
+        }
+    }
+
+    function renderProductUI(user, isFavorite) {
+        const content = document.getElementById('detailContent');
+        const priceText = productData.price ? productData.price.toLocaleString('tr-TR') : '0';
+        const isSeller = user && ((user.role && user.role.includes('SELLER')) || (user.authorities && user.authorities.some(a => a.authority.includes('SELLER'))));
+
+        content.innerHTML = `
+            <div class="product-img">
+                <img src="${productData.imageUrl}" onerror="this.src='https://via.placeholder.com/800x800?text=Görsel+Bulunamadı'">
+                <div class="img-footer">
+                    <div class="img-footer-item">🛡️ %100 Orijinal</div>
+                    <div class="img-footer-item">🚚 Ücretsiz Kargo</div>
+                    <div class="img-footer-item">🔄 30 Gün İade</div>
+                </div>
+            </div>
+            <div class="product-info">
+                <span class="badge">${productData.gender} AYAKKABISI</span>
+                <div class="title-row">
+                    <h1>${productData.name}</h1>
+                    ${(user && !isSeller) ?
+                        `<button class="detail-wish-btn ${isFavorite ? 'is-wish' : ''}"
+                                 onclick="toggleWish(${productData.id}, this)"
+                                 title="Favorilere Ekle/Çıkar">❤</button>` : ''}
+                </div>
+                <p style="color:var(--text-muted); line-height:1.8; font-size:1.05rem; margin:20px 0;">${productData.description}</p>
+                <div class="price">${priceText} ₺</div>
+
+                <h3 style="font-size:1.1rem; margin-top:30px;">Numara Seçiniz</h3>
+                <div class="size-grid">
+                    ${Object.entries(productData.sizeStocks || {}).sort().map(([size, stock]) => `
+                        <button class="size-btn" onclick="pickSize(${size}, ${stock}, this)" ${stock <= 0 ? 'disabled' : ''}>
+                            ${size}
+                        </button>
+                    `).join('')}
+                </div>
+                <div id="stockInfo" style="font-weight:700; font-size:0.9rem; margin-top:10px;"></div>
+
+                <div class="seller-info">
+                    <h4>🏬 Satıcı Bilgileri</h4>
+                    <p style="margin:5px 0;"><strong>Mağaza:</strong> ${productData.seller?.businessName || productData.seller?.username || 'Bilinmiyor'}</p>
+                    <p style="margin:5px 0;"><strong>Konum:</strong> ${productData.seller?.address || 'Türkiye'}</p>
+                </div>
+
+                ${!isSeller ?
+                    `<button class="btn-add" id="addBtn" onclick="sendToCart(${productData.id})">SEPETE EKLE</button>` :
+                    '<div style="background:#fff3cd; color:#856404; padding:15px; border-radius:10px; margin-top:20px; text-align:center; font-weight:700;">Satıcı hesabı ile satın alım yapılamaz.</div>'}
+            </div>
+        `;
+    }
+
+    async function loadReviews() {
+        try {
+            const res = await fetch('/reviews/product/' + productId);
+            if (!res.ok) return;
+            const reviews = await res.json();
+            const list = document.getElementById('reviewList');
+            if(reviews.length === 0) {
+                list.innerHTML = '<p style="color:var(--text-muted); text-align:center; padding:40px;">Bu ürün için henüz yorum yapılmamış. İlk deneyimi sen paylaş!</p>';
+                return;
+            }
+            list.innerHTML = reviews.map(r => `
+                <div class="review-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <strong style="font-size:1.1rem;">👤 ${r.user.username}</strong>
+                        <span class="rating-stars">${'⭐'.repeat(r.rating)}</span>
+                    </div>
+                    <p style="margin:0; font-size:1rem; color:#2d3436;">${r.comment}</p>
+                    <div style="margin-top:15px; font-size:0.8rem; color:var(--text-muted); font-weight:600;">📅 ${new Date(r.createdAt).toLocaleDateString('tr-TR')}</div>
+                </div>
+            `).join('');
+        } catch (err) { console.error(err); }
+    }
+
+    async function postReview() {
+        const comment = document.getElementById('revComment').value;
+        const rating = document.getElementById('revRating').value;
+        if(!comment) { alert("Lütfen bir yorum yazın!"); return; }
+        try {
+            const response = await fetch('/reviews/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ productId: productId, comment: comment, rating: parseInt(rating) })
+            });
+            if(response.ok) {
+                alert("Yorumunuz başarıyla paylaşıldı!");
+                document.getElementById('revComment').value = '';
+                loadReviews();
+            }
+        } catch (err) { alert("Yorum göndermek için giriş yapmalısınız!"); }
+    }
+
+    function toggleWish(id, btn) {
+        fetch('/wishlist/toggle/' + id, { method: 'POST' })
+            .then(res => {
+                if(res.ok) btn.classList.toggle('is-wish');
+                else alert("Favorilere eklemek için giriş yapmalısınız!");
+            });
+    }
+
+    async function loadRelated(gender) {
+        try {
+            // KRİTİK: /api/products/search yolu kullanıldı
+            const res = await fetch(`/api/products/search?gender=${gender}`);
+            if (!res.ok) return;
+            const all = await res.json();
+            const filtered = all.filter(p => p.id != productId).slice(0, 4);
+            const grid = document.getElementById('relatedGrid');
+            grid.innerHTML = filtered.map(p => `
+                <div class="related-card" onclick="location.href='product-detail.html?id=${p.id}'">
+                    <img src="${p.imageUrl}" onerror="this.src='https://via.placeholder.com/300x300?text=Resim+Yok'">
+                    <h4 style="margin:15px 0 5px 0;">${p.name}</h4>
+                    <span style="font-weight:800; color:var(--primary-black);">${p.price ? p.price.toLocaleString('tr-TR') : '0'} ₺</span>
+                </div>`).join('');
+        } catch (err) { console.error(err); }
+    }
+
+    function pickSize(size, stock, btn) {
+        selectedSize = size;
+        document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        const stockInfo = document.getElementById('stockInfo');
+        if(stock < 5 && stock > 0) {
+            stockInfo.innerText = `⚠️ SON ${stock} ÜRÜN!`;
+            stockInfo.style.color = "#FF4757";
+        } else {
+            stockInfo.innerText = "✅ STOKTA MEVCUT";
+            stockInfo.style.color = "#27ae60";
+        }
+    }
+
+    function sendToCart(id) {
+        if(!currentUser) { alert("Satın almak için giriş yapmalısınız!"); location.href = 'login.html'; return; }
+        if(!selectedSize) { alert("Lütfen numara seçiniz!"); return; }
+        fetch(`/cart/add/${id}?size=${selectedSize}`, { method: 'POST' })
+            .then(res => res.text()).then(msg => {
+                alert(msg);
+                if(!msg.includes("Hata")) location.href = 'cart.html';
+            });
+    }
+
+    loadProduct();
+</script>
+</body>
+</html>

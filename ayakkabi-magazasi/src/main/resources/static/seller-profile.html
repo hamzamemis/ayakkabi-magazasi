@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mağaza Profili | Ayakkabı Dünyası</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-black: #111111;
+            --accent-red: #FF4757;
+            --accent-green: #27ae60;
+            --bg-gray: #F4F7F6;
+            --white: #ffffff;
+            --text-muted: #636e72;
+            --radius: 20px;
+            --shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: var(--bg-gray); margin: 0; color: var(--primary-black); }
+
+
+        .nav-header { background: var(--primary-black); color: var(--white); padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .nav-header h2 { margin: 0; font-weight: 700; letter-spacing: -1px; }
+        .nav-header a { color: var(--white); text-decoration: none; font-weight: 600; font-size: 0.9rem; transition: 0.3s; padding: 10px 20px; border-radius: 12px; }
+        .nav-header a:hover { background: rgba(255,255,255,0.1); color: var(--accent-red); }
+
+        .container { max-width: 600px; margin: 50px auto; background: var(--white); padding: 45px; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.02); }
+
+        h2, h3 { font-weight: 800; letter-spacing: -0.5px; margin-bottom: 25px; display: flex; align-items: center; gap: 10px; }
+
+
+        .badge-icon { background: #f8f9fa; padding: 10px; border-radius: 12px; border: 1px solid #eee; }
+
+
+        label { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-left: 5px; }
+        input, textarea { width: 100%; padding: 15px; margin: 10px 0 25px 0; border: 2px solid #eee; border-radius: 15px; box-sizing: border-box; font-family: inherit; font-size: 0.95rem; transition: 0.3s; background: #fafafa; }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary-black); background: var(--white); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+
+
+        .btn { background: var(--primary-black); color: var(--white); border: none; padding: 16px; width: 100%; border-radius: 15px; cursor: pointer; font-weight: 700; font-size: 1rem; transition: 0.3s; letter-spacing: 0.5px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(0,0,0,0.2); background: #333; }
+        .btn-save { background: var(--accent-green) !important; }
+        .btn-save:hover { background: #219150 !important; }
+
+        .divider { height: 2px; background: #f0f0f0; margin: 40px 0; border-radius: 2px; }
+
+        @media (max-width: 768px) {
+            .nav-header { padding: 20px 30px; }
+            .container { margin: 20px; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav-header">
+    <h2>🏪 MAĞAZA PROFİLİ</h2>
+    <a href="seller.html">← SATICI PANELİNE DÖN</a>
+</div>
+
+<div class="container">
+    <h2>Mağaza Kimliği</h2>
+
+    <label>Mağaza / İşletme Adı</label>
+    <input type="text" id="bName" placeholder="Müşterilerin göreceği resmi mağaza adı">
+
+    <label>İşletme İletişim Hattı</label>
+    <input type="text" id="uPhone" placeholder="Örn: 0212 xxx xx xx">
+
+    <label>Resmi İşletme Adresi</label>
+    <textarea id="uAddress" rows="3" placeholder="Fatura ve iade süreçleri için yasal adresiniz..."></textarea>
+
+    <button class="btn btn-save" onclick="saveSellerInfo()">MAĞAZA BİLGİLERİNİ GÜNCELLE</button>
+
+    <div class="divider"></div>
+
+    <h3>Hesap Güvenliği</h3>
+    <label>Yeni Yönetici Şifresi</label>
+    <input type="password" id="newPass" placeholder="Yeni şifrenizi belirleyin">
+
+    <button class="btn" onclick="savePassword()">ŞİFREYİ GÜNCELLE</button>
+</div>
+
+<script>
+    // Verileri yükleme
+    function load() {
+        fetch('/user/me').then(res => res.json()).then(data => {
+            document.getElementById('bName').value = data.businessName || '';
+            document.getElementById('uPhone').value = data.phone || '';
+            document.getElementById('uAddress').value = data.address || '';
+        }).catch(err => console.error("Yükleme hatası"));
+    }
+
+    // Bilgileri kaydetme
+    function saveSellerInfo() {
+        const p = new URLSearchParams();
+        p.append('businessName', document.getElementById('bName').value);
+        p.append('phone', document.getElementById('uPhone').value);
+        p.append('address', document.getElementById('uAddress').value);
+
+        fetch('/user/update-info', {method:'POST', body:p}).then(res => {
+            if(res.ok) alert("Mağaza bilgileriniz başarıyla güncellendi.");
+            else alert("Güncelleme sırasında bir hata oluştu.");
+        });
+    }
+
+    // Şifreyi güncelleme
+    function savePassword() {
+        const passValue = document.getElementById('newPass').value;
+        if(!passValue) { alert("Lütfen yeni bir şifre giriniz."); return; }
+
+        const p = new URLSearchParams();
+        p.append('newPassword', passValue);
+        fetch('/user/update-password', {method:'POST', body:p}).then(res => {
+            if(res.ok) {
+                alert("Yönetici şifreniz başarıyla değiştirildi.");
+                document.getElementById('newPass').value = '';
+            } else {
+                alert("Şifre değiştirilirken bir hata oluştu.");
+            }
+        });
+    }
+
+    window.onload = load;
+</script>
+</body>
+</html>
